@@ -71,9 +71,24 @@ public class BoxBSPEditor : Editor
 
             Debug.Log($"{numPoints} tested, {numInZones} in zones, of which {numIncorrect} incorrect." + /* "Linear {linearSw.Elapsed.TotalSeconds}s "*/$" BSP {bspSw.Elapsed.TotalSeconds}s");
         }
-//#endif
+        //#endif
+        int minLeft = 100000;
+        int maxLeft = -100000;
+        int minRight = 100000;
+        int maxRight = -100000;
+        if (GUILayout.Button("Test Index Range"))
+        {
+            foreach (SerializableBSPNode node in boxBSP.GetBSPTree().nodes)
+            {
+                minLeft = Mathf.Min(node.leftChildIndex, minLeft);
+                maxLeft = Mathf.Max(node.leftChildIndex, maxLeft);
+                minRight = Mathf.Min(node.rightChildIndex, minRight);
+                maxRight = Mathf.Max(node.rightChildIndex, maxRight);
+            }
+            Debug.Log($"Left {minLeft}..{maxLeft}, right {minRight}..{maxRight}");
+        }
 
-        EditorGUILayout.Space();
+            EditorGUILayout.Space();
 #if BSP_DEBUG
         EditorGUILayout.LabelField("Testing", EditorStyles.boldLabel);
 

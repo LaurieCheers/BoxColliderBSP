@@ -109,7 +109,7 @@ public static class BSPTreeBuilder
                 {
                     axis = SerializableBSPNode.Axis.Zone,
                     splitValue = 0f, // unused
-                    leftChildIndex = matrixNode.outsideChildIndex, // zone index
+                    leftChildIndex = (short)matrixNode.outsideChildIndex, // zone index
                     rightChildIndex = 0, // unused
 #if BSP_DEBUG
                     boxName = matrixNode.boxName
@@ -128,8 +128,8 @@ public static class BSPTreeBuilder
                 {
                     axis = isMatrixFinal ? SerializableBSPNode.Axis.MatrixFinal : SerializableBSPNode.Axis.MatrixChain,
                     splitValue = 0f, // Not used for Matrix nodes
-                    leftChildIndex = matrixNode.matrixIndex,
-                    rightChildIndex = isMatrixFinal? matrixNode.outsideChildIndex: matrixNodeStartIndex - matrixNode.outsideChildIndex,
+                    leftChildIndex = (short)matrixNode.matrixIndex,
+                    rightChildIndex = (short)(isMatrixFinal? matrixNode.outsideChildIndex: matrixNodeStartIndex - matrixNode.outsideChildIndex),
 #if BSP_DEBUG
                 boxName = matrixNode.boxName
 #endif
@@ -153,12 +153,12 @@ public static class BSPTreeBuilder
                     {
                         if (node.leftChildIndex < 0)
                         {
-                            node.leftChildIndex = matrixNodeStartIndex + (-1 - node.leftChildIndex);
+                            node.leftChildIndex = (short)(matrixNodeStartIndex + (-1 - node.leftChildIndex));
                             updated = true;
                         }
                         if (node.rightChildIndex < 0)
                         {
-                            node.rightChildIndex = matrixNodeStartIndex + (-1-node.rightChildIndex);
+                            node.rightChildIndex = (short)(matrixNodeStartIndex + (-1-node.rightChildIndex));
                             updated = true;
                         }
                     }
@@ -183,7 +183,7 @@ public static class BSPTreeBuilder
         tree.zones = zones.ToArray();
         tree.rootIndex = rootIndex;
 
-        int totalNodeBytes = tree.nodes.Length * sizeof(int) * 4;
+        int totalNodeBytes = tree.nodes.Length * (sizeof(int) + sizeof(float) + sizeof(short) * 2); // axis + splitValue + leftChild + rightChild
         int matrixBytes = tree.matrices.Length * (sizeof(float) * 16 + sizeof(int)); // Matrix4x4 (16 floats) + zoneIndex (1 int)
         int totalBytes = totalNodeBytes + matrixBytes;
 
@@ -249,8 +249,8 @@ public static class BSPTreeBuilder
         SerializableBSPNode rootNode = new SerializableBSPNode();
         rootNode.axis = SerializableBSPNode.Axis.X; // Doesn't matter since both children are the same
         rootNode.splitValue = 0; // Doesn't matter
-        rootNode.leftChildIndex = firstMatrixNodeIndex;
-        rootNode.rightChildIndex = firstMatrixNodeIndex;
+        rootNode.leftChildIndex = (short)firstMatrixNodeIndex;
+        rootNode.rightChildIndex = (short)firstMatrixNodeIndex;
         bspNodeList.Add(rootNode);
 
         // Convert MatrixBSPNodes to SerializableBSPNodes and merge into unified array
@@ -270,8 +270,8 @@ public static class BSPTreeBuilder
             {
                 axis = isMatrixFinal ? SerializableBSPNode.Axis.MatrixFinal : SerializableBSPNode.Axis.MatrixChain,
                 splitValue = 0f, // Not used for Matrix nodes
-                leftChildIndex = matrixNode.matrixIndex, // Keep negative values as-is (means "no matrix")
-                rightChildIndex = matrixNode.outsideChildIndex,
+                leftChildIndex = (short)matrixNode.matrixIndex, // Keep negative values as-is (means "no matrix")
+                rightChildIndex = (short)matrixNode.outsideChildIndex,
 #if BSP_DEBUG
                 boxName = matrixNode.boxName
 #endif
@@ -285,11 +285,11 @@ public static class BSPTreeBuilder
             var rootNode = allNodesList[0];
             if (rootNode.leftChildIndex < 0)
             {
-                rootNode.leftChildIndex = matrixNodeStartIndex + (-rootNode.leftChildIndex - 1);
+                rootNode.leftChildIndex = (short)(matrixNodeStartIndex + (-rootNode.leftChildIndex - 1));
             }
             if (rootNode.rightChildIndex < 0)
             {
-                rootNode.rightChildIndex = matrixNodeStartIndex + (-rootNode.rightChildIndex - 1);
+                rootNode.rightChildIndex = (short)(matrixNodeStartIndex + (-rootNode.rightChildIndex - 1));
             }
             allNodesList[0] = rootNode;
         }
@@ -312,7 +312,7 @@ public static class BSPTreeBuilder
             }
             else if (node.rightChildIndex < 0) // outsideChildIndex for matrix nodes
             {
-                node.rightChildIndex = matrixNodeStartIndex + (-node.rightChildIndex - 1);
+                node.rightChildIndex = (short)(matrixNodeStartIndex + (-node.rightChildIndex - 1));
                 updated = true;
             }
 
@@ -328,7 +328,7 @@ public static class BSPTreeBuilder
         tree.zones = zonesWithNull;
         tree.rootIndex = 0; // Root is the single BSP node at index 0
 
-        int totalNodeBytes = tree.nodes.Length * sizeof(int) * 4;
+        int totalNodeBytes = tree.nodes.Length * (sizeof(int) + sizeof(float) + sizeof(short) * 2); // axis + splitValue + leftChild + rightChild
         int matrixBytes = tree.matrices.Length * (sizeof(float) * 16 + sizeof(int)); // Matrix4x4 (16 floats) + zoneIndex (1 int)
         int totalBytes = totalNodeBytes + matrixBytes;
         Debug.Log($"Unified Linear BSP Tree generated: {tree.nodes.Length} total nodes ({bspNodeList.Count} spatial + {matrixNodeList.Count} matrix) ({totalNodeBytes} bytes), {tree.matrices.Length} matrix-zone pairs ({matrixBytes} bytes). Total: {totalBytes} bytes");
@@ -497,8 +497,8 @@ public static class BSPTreeBuilder
 
         SerializableBSPNode.Axis nextAxis = GetNextAxis(axis);
 
-        node.leftChildIndex = BuildTreeRecursive(zones, leftBoxes, leftBounds, depth + 1, nextAxis, nodeList, matrixNodeList, matrixNodeCache, ref matrixNodeCacheHits);
-        node.rightChildIndex = BuildTreeRecursive(zones, rightBoxes, rightBounds, depth + 1, nextAxis, nodeList, matrixNodeList, matrixNodeCache, ref matrixNodeCacheHits);
+        node.leftChildIndex = (short)BuildTreeRecursive(zones, leftBoxes, leftBounds, depth + 1, nextAxis, nodeList, matrixNodeList, matrixNodeCache, ref matrixNodeCacheHits);
+        node.rightChildIndex = (short)BuildTreeRecursive(zones, rightBoxes, rightBounds, depth + 1, nextAxis, nodeList, matrixNodeList, matrixNodeCache, ref matrixNodeCacheHits);
 
         nodeList[newNodeIndex] = node;
         return newNodeIndex;

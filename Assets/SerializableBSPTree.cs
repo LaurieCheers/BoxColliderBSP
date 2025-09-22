@@ -18,8 +18,8 @@ public struct SerializableBSPNode
 
     [SerializeField] public Axis axis;
     [SerializeField] public float splitValue;
-    [SerializeField] public int leftChildIndex;
-    [SerializeField] public int rightChildIndex;
+    [SerializeField] public short leftChildIndex;
+    [SerializeField] public short rightChildIndex;
 #if BSP_DEBUG
     [SerializeField] public string boxName;
 #endif
